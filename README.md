@@ -116,7 +116,8 @@ Goal: **Predict diabetes (0/1)**.
 **Mauro Junior**, **Julio Franz**, **Pablo Souza**, **Victor Teixeira**, **Matheus Herique**, **Fabiano Menegidio**  
 🔗 LinkedIn: https://www.linkedin.com/feed/update/urn:li:activity:7379939858934476800/
 
----
+--- 
+
 
 ## Poster
 
