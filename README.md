@@ -1,166 +1,106 @@
 <div align="center">
 
-<br/>
+<img src="assets/banner.svg" alt="Pima SVM Analysis: how cross-validation changes which SVM you pick" width="100%">
 
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=30&pause=1000&color=F7931E&center=true&vCenter=true&width=600&lines=Pima+SVM+Analysis;Predict.+Tune.+Evaluate." alt="Typing SVG" />
-</a>
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat-square)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mj01px/pima-svm-analysis/blob/main/SVC_DIABETES_CLASSIFICATION.ipynb)
 
-<br/>
+</div>
 
-<p>
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white"/>
-  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Google_Colab-F9AB00?style=flat-square&logo=googlecolab&logoColor=white"/>
-  <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square"/>
+A study notebook that predicts diabetes in Pima Indian women from 8 clinical measurements, using a Support Vector Machine. The point is not only the score: it is to show **how the cross-validation strategy changes the hyperparameters that grid search selects**.
+
+<p align="center">
+  <a href="#results">Results</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#limitations-and-next-steps">Limitations</a> ·
+  <a href="#team">Team</a>
 </p>
 
-</div>
+## Results
 
-<br/>
+Same pipeline, same grid, same 614 training rows. Only the validation strategy differs. Scores below are on the 154 held out rows.
 
----
+| Grid search with | Selected model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| `KFold(10)` | linear, C=0.1 | 72.1% | 0.62 | 0.52 | 0.57 |
+| `StratifiedKFold(3)` | **RBF, C=10, γ=0.01** | **75.3%** | **0.69** | **0.54** | **0.60** |
+| Baseline: always "non diabetic" | none | 64.9% | n/a | 0.00 | 0.00 |
 
-## `~/about`
+Precision, recall and F1 refer to the diabetic class.
 
-```python
-pima_svm_analysis = {
-    "type":     "Machine Learning Notebook",
-    "stack":    ["Python", "scikit-learn", "pandas", "numpy", "seaborn", "matplotlib"],
-    "model":    "Support Vector Machine (SVM)",
-    "dataset":  "Pima Indians Diabetes Database — 768 patients",
-    "goal":     "Predict diabetes (0/1) from clinical and biometric data",
-    "authors":  ["Mauro Junior", "Julio Franz", "Pablo Souza",
-                 "Victor Teixeira", "Matheus Herique", "Fabiano Menegidio"],
-}
+### Confusion matrix (RBF)
+
+| | Predicted non diabetic | Predicted diabetic |
+|---|---|---|
+| **Actual non diabetic** | ✓ 87 | 13 |
+| **Actual diabetic** | **25 missed** | ✓ 29 |
+
+> [!WARNING]
+> The model misses 25 of 54 diabetic patients. It is a learning exercise and must not be used for diagnosis.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[768 rows] --> B[80/20 stratified split] --> C[Median imputer] --> D[StandardScaler] --> E[SVC + GridSearchCV] --> F[Test metrics]
 ```
 
-**Pima SVM Analysis** is a machine learning notebook that predicts diabetes among Pima Indian women using clinical and biometric data. It implements a complete ML workflow — from preprocessing and hyperparameter tuning to cross-validation and model export — focused on exploring how kernel choice, regularization, and validation strategy affect SVM performance.
+| Kernel | C | gamma |
+|---|---|---|
+| `linear` | 0.01, 0.1, 1, 10, 100 | n/a |
+| `rbf` | 0.01, 0.1, 1, 10, 100 | scale, 0.01, 0.001 |
+| `poly`, `sigmoid` | 0.01, 0.1, 1, 10, 100 | default |
 
----
+Grid search optimizes accuracy. `random_state=42` is fixed for the split and both validation strategies.
 
-## `~/methodology`
+## Dataset
 
-<table>
-  <tr>
-    <td valign="top" width="50%">
-      <b>⚙️ Pipeline</b><br/><br/>
-      <ul>
-        <li>Median imputation for missing/zero values</li>
-        <li><code>StandardScaler()</code> normalization</li>
-        <li><code>class_weight="balanced"</code> for fairness</li>
-        <li>GridSearchCV for hyperparameter tuning</li>
-        <li>Model export with <code>.joblib</code></li>
-      </ul>
-    </td>
-    <td valign="top" width="50%">
-      <b>📊 Evaluation</b><br/><br/>
-      <ul>
-        <li><code>KFold(10)</code> — general estimation</li>
-        <li><code>StratifiedKFold(3)</code> — preserves label ratio</li>
-        <li>Accuracy, Precision, Recall, F1-score</li>
-        <li>Confusion Matrix visualization</li>
-        <li>Classification report → DataFrame export</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+[Pima Indians Diabetes Database](https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database), already included as `diabetes.csv`. 768 patients: 500 non diabetic, 268 diabetic.
 
-**Tuned parameters:** kernel (`linear`, `rbf`, `poly`, `sigmoid`), C (regularization), gamma (kernel coefficient).
+**Features:** Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, DiabetesPedigreeFunction, Age.
 
----
+## Run it
 
-## `~/results`
+**Google Colab:** [open the notebook](https://colab.research.google.com/github/mj01px/pima-svm-analysis/blob/main/SVC_DIABETES_CLASSIFICATION.ipynb), then upload `diabetes.csv` in the Files panel.
 
-<div align="center">
-
-| Model / CV | Kernel | Accuracy | F1 | Recall | CV Type |
-|---|---|---|---|---|---|
-| SVM | RBF | ≈ 75.3% | 0.74 | 0.72 | KFold(10) |
-| SVM | RBF | ≈ 72.0% | 0.71 | 0.68 | StratifiedKFold(3) |
-| Fixed RBF (C=10, γ=0.01) | RBF | ≈ 76.4% | 0.75 | 0.73 | Hold-out |
-
-</div>
-
-**Top features:** Glucose · BMI · Age
-
-**Key insights:**
-- Stratified CV is essential for imbalanced medical data
-- RBF kernel provides the best bias–variance balance
-- Recall matters more than accuracy in healthcare contexts
-- Feature scaling strongly improves SVM performance
-
----
-
-## `~/getting-started`
-
-### Run on Google Colab
-
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mj01px/pima-svm-analysis/blob/main/pima_svm.ipynb)
-
-### Run locally
+**Locally:**
 
 ```bash
 git clone https://github.com/mj01px/pima-svm-analysis.git
 cd pima-svm-analysis
 
-# Setup
 python -m venv venv
-venv\Scripts\activate          # Windows
-source venv/bin/activate       # Linux / macOS
+source venv/bin/activate        # Windows: venv\Scripts\activate
 
-pip install -r requirements.txt
-jupyter notebook
+pip install numpy pandas matplotlib scikit-learn jupyter
+jupyter notebook SVC_DIABETES_CLASSIFICATION.ipynb
 ```
 
-### Dataset
+## Limitations and next steps
 
-Download from Kaggle and place `diabetes.csv` in the project root:
+- Zeros stand for missing values (374 in Insulin, 227 in SkinThickness), but `SimpleImputer` only fills `NaN`, so they currently reach the model as real zeros.
+- The two searches differ in both fold count and stratification, so the effect of each is not isolated.
+- The comparison rests on a single train/test split; the gap between models is 5 patients out of 154.
+- Next: try `class_weight="balanced"` and optimize for recall or F1.
 
-[Pima Indians Diabetes Database → Kaggle](https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database)
-
----
-
-## `~/stack`
-
-<div align="center">
-
-| Layer | Technologies |
-|---|---|
-| **Language** | ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) |
-| **ML** | ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![joblib](https://img.shields.io/badge/joblib-3776AB?style=flat-square&logo=python&logoColor=white) |
-| **Data** | ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white) |
-| **Visualization** | ![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=flat-square&logo=python&logoColor=white) ![Seaborn](https://img.shields.io/badge/Seaborn-4C72B0?style=flat-square&logo=python&logoColor=white) |
-| **Notebook** | ![Colab](https://img.shields.io/badge/Google_Colab-F9AB00?style=flat-square&logo=googlecolab&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white) |
-
-</div>
-
----
-
-## `~/poster`
+## Poster
 
 <div align="center">
-  <img width="600" alt="poster" src="https://github.com/user-attachments/assets/fbf4fb6f-0b20-4c5d-a7d3-1f5cd8b62220" />
+  <img width="600" alt="Project poster" src="https://github.com/user-attachments/assets/fbf4fb6f-0b20-4c5d-a7d3-1f5cd8b62220">
 </div>
 
----
+## Team
 
-<div align="center">
-  <br/>
-  <sub>
-    Built by
-    <a href="https://github.com/mj01px"><strong> Mauro Junior</strong></a>,
-    <a href="https://github.com/JulioFranz"><strong>Julio Franz</strong></a>,
-    <strong>Pablo Souza</strong>,
-    <strong>Victor Teixeira</strong>,
-    <strong>Matheus Herique</strong>
-    &amp;
-    <a href="https://github.com/fabianomenegidio"><strong>Fabiano Menegidio</strong></a>,
-    &nbsp;·&nbsp;
-    <a href="https://www.linkedin.com/feed/update/urn:li:activity:7379939858934476800/">LinkedIn</a>
-  </sub>
-  <br/><br/>
-</div>
+[Mauro Junior](https://github.com/mj01px) ·
+[Julio Franz](https://github.com/JulioFranz) ·
+[Pablo Souza](https://github.com/1pablex) ·
+[Victor Teixeira](https://github.com/VTNz19) ·
+[Matheus Herique](https://github.com/Zipl1n) ·
+[Fabiano Menegidio](https://github.com/fabianomenegidio)
 
-  <sub>
-  </sub>
+[See the project on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7379939858934476800/)
