@@ -15,3 +15,17 @@
   <a href="https://github.com/Zipl1n">Matheus Herique</a> ·
   <a href="https://github.com/fabianomenegidio">Fabiano Menegidio</a>
 </p>
+
+## Run locally
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+jupyter notebook SVC_DIABETES_CLASSIFICATION.ipynb
+```
+
+`random_state` is fixed at 42, so the notebook reproduces the numbers above. The pinned versions in `requirements.txt` were checked against them.
+
+## Dataset
+
+[Pima Indians Diabetes Database](https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database), originally from the National Institute of Diabetes and Digestive and Kidney Diseases and published on Kaggle by UCI Machine Learning under CC0 (public domain). It is included as `diabetes.csv`.
