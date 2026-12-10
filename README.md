@@ -29,3 +29,7 @@ jupyter notebook SVC_DIABETES_CLASSIFICATION.ipynb
 ## Dataset
 
 [Pima Indians Diabetes Database](https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database), originally from the National Institute of Diabetes and Digestive and Kidney Diseases and published on Kaggle by UCI Machine Learning under CC0 (public domain). It is included as `diabetes.csv`.
+
+## License
+
+[MIT](LICENSE). The dataset keeps its own CC0 license.
